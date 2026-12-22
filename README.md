@@ -1,15 +1,23 @@
 # filing-comps
 
-Name some public companies, get a comparable-companies workbook built from their SEC filings:
-filed numbers typed once with a link to the filing, every calculation a live Excel formula.
-Ten US restaurant chains are included. Not investment advice.
+Name some public companies, get a comparable-companies workbook built from their SEC filings: filed
+numbers typed once with a link, every calculation a live Excel formula. Ten US restaurant chains.
+Not investment advice.
 
-**Margins do not compare cleanly here.** A franchisor books royalties and rent with few costs
-against them; an operator books every sale with food and labor. McDonald's and Yum show operating
-margins near 47% to 50% and Texas Roadhouse under 8%, mostly from that mix, not from skill.
+**Margins do not compare cleanly here.** A franchisor books royalties and rent with few costs against
+them; an operator books every sale with food and labor. In fiscal 2025 McDonald's operating margin
+was 46.1%, Yum's 31.3% and Texas Roadhouse's 8.1%. The model is not the whole story: Wendy's, mostly
+franchised, had 15.8%, under company-operated Chipotle's 16.2%.
+
+**A correct number can mislead.** Yum's latest 12 months show a 49.5% operating margin, read
+correctly from the filings, but they include a $1,683M pre-tax gain on selling Pizza Hut
+([Yum's Q3 2026 release](https://s2.q4cdn.com/890585342/files/content_files/YUM-3Q26-Earnings-Release.pdf)).
+Without it the margin is 30.4% and debt/EBITDA 4.72x, not 2.99x. "Check first" now names a quarter
+whose margin is over 30 points from a year earlier, or whose income tops revenue: 5 of 230
+comparable quarters, 2 in the last 12 months (Yum; Wingstop, where the year-earlier quarter is the
+odd one). You type the gain on Inputs; nothing is removed for you, and P/E keeps it.
 
 **Question:** can a few SQL models read XBRL facts and give the number the filing shows?
-
 **Result:** of 90 values drawn with a fixed seed before any output existed, 59 could be read from
 the annual report itself, and the tool matched 58 of them on its first tag mapping:
 
@@ -19,14 +27,15 @@ the annual report itself, and the tool matched 58 of them on its first tag mappi
 | fresh 30, held back | 21 | 20 | 9 |
 
 The one miss is Yum's lease liability: the filing's lease note gives $953M, the tool says missing.
-**This score flatters the tool.** McDonald's, Darden and Domino's were never read (their sites
-refused the download), and two real errors sat in McDonald's: D&A of $447M instead of $2,097M,
-and a share count a million times too small. Both were found by looking at the output, then fixed.
+**This score flatters the tool.** McDonald's, Darden and Domino's were never read (their sites refused
+the download), and two real errors sat in McDonald's: D&A of $447M instead of $2,097M, and a share
+count a million times too small. Both were found by looking at the output, then fixed.
 
 **One finding.** Shake Shack's debt is 1.46x EBITDA (FY2025). Add lease liabilities to debt and it
 reads 5.14x. But EBITDA is already after rent, so that counts rent twice; adding operating lease
 cost back gives 3.37x. About half of the jump was the method. Weakness: one year, a crude
-rent add-back, and McDonald's and Chipotle tag no lease cost, so they cannot be compared this way.
+rent add-back. McDonald's and Chipotle cannot be compared this way: McDonald's has tagged no
+lease cost since 2019, and Chipotle tags only total lease cost, which includes variable rent.
 
 ![The Comps sheet](docs/comps.png)
 
@@ -39,7 +48,7 @@ data.sec.gov companyfacts  ->  data/facts.csv.gz (as filed: accession, form, dat
 DuckDB   01 facts known on the as-of date, one row per period
          02 fiscal years from the 10-Ks      03 quarter or year-to-date
          04 signed terms (Q4 = year - 9 months)  05 one tag per line item (data/tag_map.csv)
-         06 trailing twelve months   07 ratios   08 tie-outs
+         06 trailing twelve months   07 ratios   08 tie-outs   09 unusual quarters
                                       |
 openpyxl Inputs (your prices) -> Filed -> Financials -> Comps, plus Checks
 ```
@@ -54,35 +63,27 @@ pytest -q
 python proof/report_numbers.py      # regenerates proof/numbers.txt
 ```
 
-Share prices ship blank (no free licensed source), so EV, EV/EBITDA and P/E stay blank until you
-fill the yellow cells. Excel calculates the formulas on open; a viewer that does not will show
-empty cells.
+Prices ship blank (no free source): fill the yellow cells. A viewer that does not calculate shows blanks.
 
 ## How the number was measured
 
-`proof/draw_sample.py` picked company, fiscal year (2022 to 2024) and line item, and the list was
-committed first. `proof/readings.csv` holds a second reading of the filing: the printed statements
-in each company's annual report PDF, not the XBRL API. `proof/score.py` compares each with the
-models run as of that report's filing date. A match is within 0.05%.
+`proof/draw_sample.py` drew company, fiscal year (2022 to 2024) and line item, committed first.
+`proof/readings.csv` is a second reading from each annual report PDF, not the XBRL API.
+`proof/score.py` compares them with the models as of that filing date; a match is within 0.05%.
 
-**Tie-outs:** where quarters were filed separately, they were added and compared with the filed
-year-to-date total: 664 checked, 2 failed (McDonald's 2026 capital spending, off by $3M and
-$4M). Derived Q4s are excluded; they add up by construction. An earlier run had 4 failures: two were
-our bug, Domino's dating its 2022 year two ways, which doubled every 2022 number for it. The reading
-above did not catch that either; Domino's was never read.
+**Tie-outs:** filed quarters against filed year-to-date totals: 664 checked, 2 failed (McDonald's 2026
+capital spending, $3M and $4M). Derived Q4s are excluded, they add up by construction. An earlier run
+had 4: two were our bug (Domino's 2022 numbers doubled), which the reading also missed.
 
 ## Limits
 
-- Only annual values were read. Quarters, derived Q4 and trailing twelve months rest on tests and
-  tie-outs, not on a reading.
-- A match proves the tag and period choice, not the filing: both sides come from the same company.
-- Missing stays missing. Chipotle files no debt tag in recent quarters, so its debt, EV and
-  leverage are blank unless you type the debt on Inputs.
+- Only annual values were read; quarters and 12-month figures rest on tests and tie-outs.
+- A match proves the tag and period choice, not the filing: both sides come from one company.
+- Missing stays missing: Chipotle's debt, EV and leverage are blank until you type the debt on Inputs.
 - A derived quarter can absorb a restatement if the year was restated and the quarters were not.
-- EBITDA is operating income plus D&A, with no company adjustments.
-- Cash for Starbucks uses the tag that includes restricted cash.
-- Filing links are built from accession numbers and were not opened from here.
-- MEDIAN and QUARTILE are checked with our own stand-ins (`recalc.py`); the workbook was not
-  opened in Excel or LibreOffice.
-- Another ticker needs a line in `data/companies.csv` and `filing-comps fetch`, and its tags may
-  need new rows in `data/tag_map.csv`.
+- EBITDA is operating income plus D&A, with no company adjustments unless you type one.
+- The flag misses smaller one-offs. Yum's Q2 2026 net margin moved 20 points and is not flagged.
+  The 30 point line was chosen on this snapshot, in the gap between moves of 28 and 34 points.
+- Starbucks cash includes restricted cash. Filing links were built from accession numbers, not opened.
+- MEDIAN and QUARTILE use our stand-ins (`recalc.py`); never opened in Excel or LibreOffice.
+- Another ticker needs a `data/companies.csv` line, `filing-comps fetch`, maybe new tag rows.

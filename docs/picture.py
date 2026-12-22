@@ -11,6 +11,7 @@ from pathlib import Path
 import openpyxl
 
 from filing_comps.recalc import calculator
+from filing_comps.workbook import COMPS_HEADER_ROW
 
 DOCS = Path(__file__).parent
 
@@ -35,17 +36,17 @@ def table(path):
     sheet = openpyxl.load_workbook(path)["Comps"]
     excel = calculator(path)
     lines = []
-    for row in sheet.iter_rows(min_row=5):
-        tag = "th" if row[0].row == 5 else "td"
+    for row in sheet.iter_rows(min_row=COMPS_HEADER_ROW):
+        tag = "th" if row[0].row == COMPS_HEADER_ROW else "td"
         cells = []
         for cell in row:
             value = cell.value
             if isinstance(value, str) and value.startswith("="):
                 value = excel.evaluate(f"Comps!{cell.coordinate}")
             cells.append(f"<{tag}>{shown(value, cell.number_format)}</{tag}>")
-        kind = "statistic" if row[0].font.bold and row[0].row > 5 else ""
+        kind = "statistic" if row[0].font.bold and row[0].row > COMPS_HEADER_ROW else ""
         lines.append(f'<tr class="{kind}">{"".join(cells)}</tr>')
-    notes = "".join(f"<p>{html.escape(str(sheet.cell(n, 1).value))}</p>" for n in (2, 3, 4))
+    notes = "".join(f"<p>{html.escape(str(sheet.cell(n, 1).value))}</p>" for n in (2, 3, 4, 5))
     return f"<h1>{sheet['A1'].value}</h1>{notes}<table>{''.join(lines)}</table>"
 
 
@@ -65,7 +66,7 @@ def main():
         page.write_text(f"<meta charset=utf-8><style>{STYLE}</style>{table(workbook_path)}")
         chrome = sys.argv[1] if len(sys.argv) > 1 else "google-chrome"
         subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu",
-                        f"--user-data-dir={folder}/profile", "--window-size=1400,560",
+                        f"--user-data-dir={folder}/profile", "--window-size=1500,580",
                         f"--screenshot={DOCS / 'comps.png'}", page.as_uri()], check=True)
 
 
