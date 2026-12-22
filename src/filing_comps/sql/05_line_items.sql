@@ -1,14 +1,23 @@
--- One tag per line item component per period, chosen by the priority in tag_map.
+-- One tag per line item component per period: best priority in tag_map, then the larger
+-- total. The two D&A tags share a priority because the cash flow total includes the income
+-- statement line, and some filers (McDonald's) use one tag for each.
 create or replace table chosen as
 with candidates as (
     select t.*, m.line_item, m.component, m.priority
     from (select * from flow_terms union all select * from balance_terms) t
     join tag_map m using (tag)
+),
+best_tag as (
+    select c.ticker, c.fiscal_year, c.period, c.line_item, c.component, c.tag
+    from candidates c join facts_current f using (fact_id)
+    group by c.ticker, c.fiscal_year, c.period, c.line_item, c.component, c.tag, c.priority
+    qualify row_number() over (partition by c.ticker, c.fiscal_year, c.period, c.line_item,
+                               c.component
+                               order by c.priority, sum(c.sign * f.value) desc, c.tag) = 1
 )
-select *
-from candidates
-qualify dense_rank() over (partition by ticker, fiscal_year, period, line_item, component
-                           order by priority) = 1;
+select c.*
+from candidates c
+join best_tag b using (ticker, fiscal_year, period, line_item, component, tag);
 
 create or replace table component_values as
 select c.ticker, c.fiscal_year, c.period, c.line_item, c.component,
@@ -63,16 +72,20 @@ select ticker, fiscal_year, period, line_item, component
 from component_values where component = 'value';
 
 create or replace table line_terms as
-select c.ticker, c.fiscal_year, c.period, c.line_item, c.tag, c.fact_id, c.sign, c.source
+select c.ticker, c.fiscal_year, c.period, c.line_item, c.tag, c.fact_id, c.sign, c.source,
+       -- McDonald's tags its share count in millions (716.4). No chain here has under 100,000.
+       case when c.line_item = 'diluted_shares' and f.value < 100000
+            then 1000000 else 1 end as scale
 from chosen c
-join used_components u using (ticker, fiscal_year, period, line_item, component);
+join used_components u using (ticker, fiscal_year, period, line_item, component)
+join facts_current f using (fact_id);
 
 create or replace table line_items as
 select t.ticker, t.fiscal_year, t.period, t.line_item,
-       sum(t.sign * f.value) as value,
+       sum(t.sign * t.scale * f.value) as value,
        max(f.end_date) as period_end,
        string_agg(distinct t.tag, ' + ' order by t.tag) as tags,
-       max(t.source) filter (t.source = 'derived') is not null as derived,
+       bool_or(t.source = 'derived') as derived,
        bool_or(f.restated) as restated
 from line_terms t join facts_current f using (fact_id)
 group by t.ticker, t.fiscal_year, t.period, t.line_item;

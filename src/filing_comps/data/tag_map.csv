@@ -5,7 +5,7 @@ revenue,value,RevenueFromContractWithCustomerIncludingAssessedTax,3,flow,USD,tru
 revenue,value,SalesRevenueNet,4,flow,USD,true
 operating_income,value,OperatingIncomeLoss,1,flow,USD,true
 depreciation_amortization,value,DepreciationDepletionAndAmortization,1,flow,USD,true
-depreciation_amortization,value,DepreciationAndAmortization,2,flow,USD,true
+depreciation_amortization,value,DepreciationAndAmortization,1,flow,USD,true
 net_income,value,NetIncomeLoss,1,flow,USD,true
 net_income,value,NetIncomeLossAvailableToCommonStockholdersBasic,2,flow,USD,true
 diluted_shares,value,WeightedAverageNumberOfDilutedSharesOutstanding,1,flow,shares,false

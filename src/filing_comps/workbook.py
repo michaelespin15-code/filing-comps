@@ -100,7 +100,8 @@ def write_filed(sheet, db):
 
 
 def signed_sum(terms, cells):
-    parts = [("-" if term["sign"] < 0 else "+") + cells[term["fact_id"]] for term in terms]
+    parts = [("-" if term["sign"] < 0 else "+") + cells[term["fact_id"]]
+             + (f"*{term['scale']}" if term["scale"] != 1 else "") for term in terms]
     return "=" + "".join(parts).lstrip("+")
 
 
