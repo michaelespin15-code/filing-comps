@@ -17,6 +17,13 @@ def numbers(cells):
     return [v for row in cells for v in row if isinstance(v, (int, float))]
 
 
+def countblank(cells):
+    # Excel counts both empty cells and formulas that show nothing.
+    if not isinstance(cells, tuple):
+        cells = ((cells,),)
+    return sum(v is None or v == "" for row in cells for v in row)
+
+
 def median(cells):
     # pycel works out both branches of IF, so an empty range must return, not raise.
     values = numbers(cells)
