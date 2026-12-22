@@ -24,8 +24,8 @@ def test_as_of_reproduces_shares_from_before_chipotles_50_for_1_split(db, answer
 def test_q4_is_the_year_less_nine_months(db, answer):
     year = answer("SBUX", 2024, "FY", "revenue")
     assert year == 36176.2 * M
-    three = sum(answer("SBUX", 2024, q, "revenue") for q in ["Q1", "Q2", "Q3"])
-    assert answer("SBUX", 2024, "Q4", "revenue") == year - three
+    # The filed nine months, which is 0.1 million off the three quarters added up.
+    assert answer("SBUX", 2024, "Q4", "revenue") == year - 27102.3 * M
     assert db.execute("""select derived from line_items where ticker = 'SBUX'
         and fiscal_year = 2024 and period = 'Q4' and line_item = 'revenue'""").fetchone()[0]
 
@@ -47,10 +47,13 @@ def test_fiscal_years_follow_the_company_not_the_calendar(db):
     def year(ticker, fiscal_year):
         return db.execute("""select year_end::varchar, has_53_weeks from fiscal_years
             where ticker = ? and fiscal_year = ?""", [ticker, fiscal_year]).fetchone()
-    assert year("SBUX", 2022) == ("2022-10-02", True)
+    assert year("SBUX", 2021) == ("2021-10-03", True)
+    assert year("SBUX", 2022) == ("2022-10-02", False)
     assert year("SBUX", 2023) == ("2023-10-01", False)
     # Domino's year that ended on 1 January 2023 is its 2022.
     assert year("DPZ", 2022) == ("2023-01-01", False)
+    assert db.execute("""select count(*) from (select ticker, fiscal_year from fiscal_years
+        group by 1, 2 having count(*) > 1)""").fetchone()[0] == 0
 
 
 def test_a_company_that_changes_tag_still_has_every_year(db):
@@ -61,8 +64,11 @@ def test_a_company_that_changes_tag_still_has_every_year(db):
                      (2023, "NetIncomeLossAvailableToCommonStockholdersBasic")]
 
 
-def test_what_was_not_filed_stays_missing(db, answer):
-    assert answer("YUM", 2024, "FY", "operating_lease_liabilities") is None
+def test_what_was_not_filed_stays_missing(db):
+    # Yum's 2024 report gives no current lease liability, so there is no total yet.
+    early = warehouse.build(as_of="2025-06-30", tickers=["YUM"])
+    assert early.execute("""select count(*) from line_items where fiscal_year = 2024
+        and period = 'FY' and line_item = 'operating_lease_liabilities'""").fetchone()[0] == 0
     assert db.execute("select debt from comps_inputs where ticker = 'CMG'").fetchone()[0] is None
     assert db.execute("select debt_to_ebitda from ratios where ticker = 'CMG'"
                       ).fetchone()[0] is None
@@ -83,7 +89,11 @@ def test_trailing_twelve_months_needs_four_consecutive_quarters(db):
                       ).fetchone()[0] == 0
 
 
-def test_filed_quarters_add_up_to_filed_totals_except_four_known_cases(db):
+def test_filed_quarters_add_up_to_filed_totals_except_two_known_cases(db):
     total, failed = db.execute("""select count(*), count(*) filter (not ties)
         from tie_outs""").fetchone()
-    assert (total, failed) == (656, 4)
+    assert (total, failed) == (664, 2)
+
+
+def test_a_year_dated_two_ways_is_not_counted_twice(answer):
+    assert answer("DPZ", 2022, "FY", "revenue") == 4537.158 * M

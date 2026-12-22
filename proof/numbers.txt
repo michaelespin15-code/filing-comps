@@ -1,0 +1,27 @@
+Second reading of the filings, current mapping
+first: 38 of 38 read values match (22 of 60 drawn values not read)
+fresh: 20 of 21 read values match (9 of 30 drawn values not read)
+
+Tie-outs: filed quarters added up against the filed year-to-date total
+quarters | checked | failed
+2 | 325 | 1
+3 | 324 | 1
+4 | 15 | 0
+
+The failures
+ticker | tag | fiscal_year | quarters | sum_of_quarters | filed_total
+MCD | PaymentsToAcquirePropertyPlantAndEquipment | 2026 | 2 | 1513000000.0 | 1516000000.0
+MCD | PaymentsToAcquirePropertyPlantAndEquipment | 2026 | 3 | 2397000000.0 | 2401000000.0
+
+Leverage, latest closed fiscal year (proof/finding.sql)
+ticker | fiscal_year | debt_to_ebitda | with_leases_naive | with_leases_matched
+CMG | 2025 | 0.0 | 2.21 | -
+TXRH | 2025 | 0.0 | 1.43 | 1.26
+DRI | 2026 | 1.09 | 2.92 | 2.42
+SHAK | 2025 | 1.46 | 5.14 | 3.37
+SBUX | 2026 | 2.51 | 4.24 | 3.1
+MCD | 2025 | 2.84 | 3.86 | -
+YUM | 2025 | 4.28 | 4.74 | 4.49
+DPZ | 2025 | 4.61 | 4.84 | 4.6
+WEN | 2025 | 5.57 | 7.0 | 6.01
+WING | 2025 | 5.92 | 6.22 | 5.99

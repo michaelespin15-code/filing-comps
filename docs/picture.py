@@ -9,7 +9,8 @@ import tempfile
 from pathlib import Path
 
 import openpyxl
-from pycel import ExcelCompiler
+
+from filing_comps.recalc import calculator
 
 DOCS = Path(__file__).parent
 
@@ -32,7 +33,7 @@ def shown(value, number_format):
 
 def table(path):
     sheet = openpyxl.load_workbook(path)["Comps"]
-    excel = ExcelCompiler(filename=str(path))
+    excel = calculator(path)
     lines = []
     for row in sheet.iter_rows(min_row=5):
         tag = "th" if row[0].row == 5 else "td"
@@ -44,7 +45,7 @@ def table(path):
             cells.append(f"<{tag}>{shown(value, cell.number_format)}</{tag}>")
         kind = "statistic" if row[0].font.bold and row[0].row > 5 else ""
         lines.append(f'<tr class="{kind}">{"".join(cells)}</tr>')
-    notes = "".join(f"<p>{html.escape(str(sheet.cell(n, 1).value))}</p>" for n in (2, 3))
+    notes = "".join(f"<p>{html.escape(str(sheet.cell(n, 1).value))}</p>" for n in (2, 3, 4))
     return f"<h1>{sheet['A1'].value}</h1>{notes}<table>{''.join(lines)}</table>"
 
 
@@ -64,7 +65,7 @@ def main():
         page.write_text(f"<meta charset=utf-8><style>{STYLE}</style>{table(workbook_path)}")
         chrome = sys.argv[1] if len(sys.argv) > 1 else "google-chrome"
         subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu",
-                        f"--user-data-dir={folder}/profile", "--window-size=1400,470",
+                        f"--user-data-dir={folder}/profile", "--window-size=1400,560",
                         f"--screenshot={DOCS / 'comps.png'}", page.as_uri()], check=True)
 
 

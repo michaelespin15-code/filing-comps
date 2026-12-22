@@ -202,8 +202,8 @@ def write_inputs(sheet, companies):
 COMPS_HEADINGS = [
     "Company", "Quarter ended", "Revenue $M (12 mo)", "Revenue growth", "Operating margin",
     "EBITDA $M", "EBITDA margin", "Total debt $M", "Lease liabilities $M", "Debt / EBITDA",
-    "(Debt + leases) / (EBITDA + lease cost)", "Share price", "Enterprise value $M",
-    "EV / EBITDA", "P / E", "53-week year in the 24 months",
+    "Lease-adjusted leverage", "Share price", "Enterprise value $M",
+    "EV / EBITDA", "P/E", "53-week year",
 ]
 COMPS_FORMATS = [None, "yyyy-mm-dd", MILLIONS, PERCENT, PERCENT, MILLIONS, PERCENT, MILLIONS,
                  MILLIONS, MULTIPLE, MULTIPLE, DOLLARS, MILLIONS, MULTIPLE, MULTIPLE, None]
@@ -258,6 +258,8 @@ def write_comps(sheet, db, companies, blocks):
                      "income plus depreciation and amortization.").font = NOTE
     sheet.cell(3, 1, "Leases are shown separately and are not in debt, EV or Debt / EBITDA. "
                      "Blank means an input was not found. Not investment advice.").font = NOTE
+    sheet.cell(4, 1, "Lease-adjusted leverage is (debt + leases) / (EBITDA + operating lease cost). "
+                     "53-week year: one falls in the 24 months compared.").font = NOTE
     header(sheet, 5, COMPS_HEADINGS)
     sheet.row_dimensions[5].height = 45
     first = 6

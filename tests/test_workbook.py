@@ -1,9 +1,11 @@
 """Recalculate the workbook's formulas in Python (pycel) and compare them with the SQL."""
+from functools import cache
+
 import openpyxl
 import pytest
-from pycel import ExcelCompiler
 
 from filing_comps import workbook
+from filing_comps.recalc import calculator
 
 PRICE = 100.0
 COMPS = {"C": "revenue", "F": None, "H": "debt", "I": "leases"}
@@ -33,8 +35,10 @@ def formulas(path):
             if isinstance(cell.value, str) and cell.value.startswith("=")]
 
 
+# Loading the workbook into pycel is the slow part, so each file is calculated once.
+@cache
 def calculate(path):
-    excel = ExcelCompiler(filename=str(path))
+    excel = calculator(path)
     return {(sheet, cell): excel.evaluate(f"{sheet}!{cell}") for sheet, cell in formulas(path)}
 
 
@@ -65,6 +69,18 @@ def test_comps_sheet_equals_the_sql(db, built):
                 assert found in ("", "n.m."), (ticker, name, found)
             else:
                 assert found == pytest.approx(expected[name]), (ticker, name)
+
+
+def test_median_and_quartiles_cover_the_company_rows(db, built):
+    folder, tickers = built
+    values = calculate(folder / "priced.xlsx")
+    margins = [values[("Comps", f"E{6 + n}")] for n in range(len(tickers))]
+    median, lower, upper = db.execute("""select median(operating_margin),
+        quantile_cont(operating_margin, 0.25), quantile_cont(operating_margin, 0.75)
+        from ratios""").fetchone()
+    below = 6 + len(margins)
+    assert [values[("Comps", f"E{below + n}")] for n in range(3)] == pytest.approx(
+        [median, lower, upper])
 
 
 def test_every_quarter_on_the_financials_sheet_equals_the_sql(db, built):

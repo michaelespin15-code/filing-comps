@@ -8,10 +8,14 @@ with annual as (
       and tag in ('NetIncomeLoss', 'OperatingIncomeLoss', 'NetCashProvidedByUsedInOperatingActivities')
     group by ticker, end_date
 ),
+-- One filer can date the same year two ways (Domino's 2022 ends 31 December in some tags and
+-- 1 January in others). Two rows for a year would count every quarter in it twice.
 closed as (
-    select ticker, year(year_end - interval 7 day) as fiscal_year, year_start, year_end,
-           days > 367 as has_53_weeks
+    select ticker, year(year_end - interval 7 day) as fiscal_year,
+           min(year_start) as year_start, max(year_end) as year_end,
+           max(days) > 367 as has_53_weeks
     from annual
+    group by 1, 2
 ),
 current_year as (
     -- The year in progress has quarters but no 10-K yet.
