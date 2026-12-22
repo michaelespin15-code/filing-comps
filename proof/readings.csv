@@ -1,0 +1,91 @@
+draw,ticker,fiscal_year,line_item,value,document,filed,note
+first,WING,2023,depreciation_amortization,13239000,Wingstop 2024 annual report (ir.wingstop.com),2025-02-19,
+first,YUM,2022,diluted_shares,290000000,Yum 2024 annual report (investors.yum.com),2025-02-19,
+first,SBUX,2023,cash,3551500000,Starbucks fiscal 2024 annual report (investor.starbucks.com),2024-11-20,
+first,WING,2024,total_debt,1206201000,Wingstop 2024 annual report (ir.wingstop.com),2025-02-19,
+first,YUM,2024,revenue,7549000000,Yum 2024 annual report (investors.yum.com),2025-02-19,
+first,WING,2022,total_debt,714146000,Wingstop 2023 annual report (ir.wingstop.com),2024-02-21,"current 7,300 + long-term 706,846"
+first,WING,2024,cash,315910000,Wingstop 2024 annual report (ir.wingstop.com),2025-02-19,
+first,SHAK,2022,operating_cash_flow,76742000,Shake Shack 2024 annual report (investor.shakeshack.com),2025-02-21,
+first,CMG,2023,diluted_shares,1385500000,Chipotle 2025 annual report (ir.chipotle.com),2026-02-04,
+first,TXRH,2023,cash,104246000,Texas Roadhouse 2024 annual report (investor.texasroadhouse.com),2025-02-28,
+first,SBUX,2023,capital_spending,2333600000,Starbucks fiscal 2024 annual report (investor.starbucks.com),2024-11-20,
+first,CMG,2024,total_debt,none,Chipotle 2025 annual report (ir.chipotle.com),2026-02-04,no debt line on the balance sheet
+first,DPZ,2024,total_debt,,,,company site refused the download (HTTP 403)
+first,CMG,2024,net_income,1534110000,Chipotle 2025 annual report (ir.chipotle.com),2026-02-04,
+first,WING,2022,operating_lease_liabilities,,,,not a separate line in the reports read
+first,YUM,2024,capital_spending,257000000,Yum 2024 annual report (investors.yum.com),2025-02-19,
+first,SBUX,2023,diluted_shares,1151300000,Starbucks fiscal 2024 annual report (investor.starbucks.com),2024-11-20,
+first,MCD,2024,net_income,,,,company site refused the download (HTTP 403)
+first,WEN,2022,operating_cash_flow,259904000,Wendy's 2024 annual report (irwendys.com),2025-02-21,
+first,SBUX,2024,revenue,36176200000,Starbucks fiscal 2024 annual report (investor.starbucks.com),2024-11-20,
+first,YUM,2024,diluted_shares,285000000,Yum 2024 annual report (investors.yum.com),2025-02-19,
+first,CMG,2024,operating_cash_flow,2105076000,Chipotle 2025 annual report (ir.chipotle.com),2026-02-04,
+first,CMG,2022,revenue,,,,report covering 2022 not found (404)
+first,CMG,2024,revenue,11313853000,Chipotle 2025 annual report (ir.chipotle.com),2026-02-04,
+first,WING,2022,net_income,52947000,Wingstop 2024 annual report (ir.wingstop.com),2025-02-19,
+first,DPZ,2023,net_income,,,,company site refused the download (HTTP 403)
+first,DRI,2023,diluted_shares,,,,company site refused the download (HTTP 403)
+first,SBUX,2024,net_income,3760900000,Starbucks fiscal 2024 annual report (investor.starbucks.com),2024-11-20,
+first,SBUX,2022,diluted_shares,1158500000,Starbucks fiscal 2024 annual report (investor.starbucks.com),2024-11-20,
+first,MCD,2023,operating_lease_liabilities,,,,company site refused the download (HTTP 403)
+first,MCD,2022,depreciation_amortization,,,,company site refused the download (HTTP 403)
+first,MCD,2023,capital_spending,,,,company site refused the download (HTTP 403)
+first,MCD,2022,operating_lease_liabilities,,,,company site refused the download (HTTP 403)
+first,WING,2023,diluted_shares,29856000,Wingstop 2024 annual report (ir.wingstop.com),2025-02-19,
+first,SBUX,2024,cash,3286200000,Starbucks fiscal 2024 annual report (investor.starbucks.com),2024-11-20,
+first,CMG,2022,operating_income,,,,report covering 2022 not found (404)
+first,SBUX,2023,operating_income,5870800000,Starbucks fiscal 2024 annual report (investor.starbucks.com),2024-11-20,
+first,WING,2024,operating_income,165616000,Wingstop 2024 annual report (ir.wingstop.com),2025-02-19,
+first,WING,2022,revenue,357521000,Wingstop 2024 annual report (ir.wingstop.com),2025-02-19,
+first,WEN,2022,diluted_shares,215839000,Wendy's 2024 annual report (irwendys.com),2025-02-21,
+first,YUM,2024,cash,616000000,Yum 2024 annual report (investors.yum.com),2025-02-19,
+first,TXRH,2023,operating_lease_liabilities,770887000,Texas Roadhouse 2024 annual report (investor.texasroadhouse.com),2025-02-28,"current 27,411 + noncurrent 743,476"
+first,YUM,2023,depreciation_amortization,153000000,Yum 2024 annual report (investors.yum.com),2025-02-19,
+first,WEN,2022,operating_lease_liabilities,,,,report covering the 2022 balance not found (404)
+first,MCD,2024,depreciation_amortization,,,,company site refused the download (HTTP 403)
+first,MCD,2023,diluted_shares,,,,company site refused the download (HTTP 403)
+first,MCD,2022,capital_spending,,,,company site refused the download (HTTP 403)
+first,SBUX,2023,depreciation_amortization,1450300000,Starbucks fiscal 2024 annual report (investor.starbucks.com),2024-11-20,cash flow statement line
+first,MCD,2022,net_income,,,,company site refused the download (HTTP 403)
+first,MCD,2023,depreciation_amortization,,,,company site refused the download (HTTP 403)
+first,WEN,2024,revenue,2246492000,Wendy's 2024 annual report (irwendys.com),2025-02-21,sum of the four revenue lines
+first,WEN,2024,total_debt,2740293000,Wendy's 2024 annual report (irwendys.com),2025-02-21,"current 78,163 + long-term 2,662,130"
+first,DPZ,2024,cash,,,,company site refused the download (HTTP 403)
+first,WEN,2024,diluted_shares,205614000,Wendy's 2024 annual report (irwendys.com),2025-02-21,
+first,DRI,2023,operating_income,,,,company site refused the download (HTTP 403)
+first,DRI,2022,capital_spending,,,,company site refused the download (HTTP 403)
+first,WEN,2024,cash,450512000,Wendy's 2024 annual report (irwendys.com),2025-02-21,
+first,CMG,2023,cash,,,,2023 balance not in the report read
+first,SHAK,2023,net_income,20264000,Shake Shack 2024 annual report (investor.shakeshack.com),2025-02-21,attributable to Shake Shack
+first,DRI,2023,net_income,,,,company site refused the download (HTTP 403)
+fresh,DRI,2022,operating_income,,,,company site refused the download (HTTP 403)
+fresh,WEN,2024,net_income,194357000,Wendy's 2024 annual report (irwendys.com),2025-02-21,
+fresh,TXRH,2023,total_debt,0,Texas Roadhouse 2024 annual report (investor.texasroadhouse.com),2025-02-28,long-term debt shown as a dash
+fresh,DPZ,2023,operating_lease_liabilities,,,,company site refused the download (HTTP 403)
+fresh,DPZ,2022,net_income,,,,company site refused the download (HTTP 403)
+fresh,TXRH,2022,operating_cash_flow,511725000,Texas Roadhouse 2024 annual report (investor.texasroadhouse.com),2025-02-28,
+fresh,TXRH,2022,operating_lease_liabilities,703364000,Texas Roadhouse 2023 annual report (investor.texasroadhouse.com),2024-02-23,"current 25,490 + noncurrent 677,874"
+fresh,YUM,2024,operating_cash_flow,1689000000,Yum 2024 annual report (investors.yum.com),2025-02-19,
+fresh,MCD,2024,cash,,,,company site refused the download (HTTP 403)
+fresh,TXRH,2022,total_debt,50000000,Texas Roadhouse 2023 annual report (investor.texasroadhouse.com),2024-02-23,
+fresh,WING,2023,operating_lease_liabilities,20187000,Wingstop 2023 annual report (ir.wingstop.com),2024-02-21,lease note total
+fresh,MCD,2023,revenue,,,,company site refused the download (HTTP 403)
+fresh,SHAK,2024,total_debt,246683000,Shake Shack 2024 annual report (investor.shakeshack.com),2025-02-21,
+fresh,TXRH,2022,diluted_shares,67920000,Texas Roadhouse 2024 annual report (investor.texasroadhouse.com),2025-02-28,
+fresh,WING,2022,operating_cash_flow,76238000,Wingstop 2024 annual report (ir.wingstop.com),2025-02-19,
+fresh,WING,2024,diluted_shares,29384000,Wingstop 2024 annual report (ir.wingstop.com),2025-02-19,
+fresh,DRI,2022,cash,,,,company site refused the download (HTTP 403)
+fresh,MCD,2022,revenue,,,,company site refused the download (HTTP 403)
+fresh,YUM,2024,operating_lease_liabilities,953000000,Yum 2024 annual report (investors.yum.com),2025-02-19,lease note: current 91 + noncurrent 862
+fresh,SHAK,2023,total_debt,245636000,Shake Shack 2024 annual report (investor.shakeshack.com),2025-02-21,
+fresh,YUM,2023,operating_income,2318000000,Yum 2024 annual report (investors.yum.com),2025-02-19,
+fresh,TXRH,2023,operating_cash_flow,564984000,Texas Roadhouse 2024 annual report (investor.texasroadhouse.com),2025-02-28,
+fresh,SBUX,2022,cash,2818400000,Starbucks fiscal 2023 annual report (investor.starbucks.com),2023-11-17,
+fresh,MCD,2023,cash,,,,company site refused the download (HTTP 403)
+fresh,YUM,2022,cash,367000000,Yum 2023 annual report (investors.yum.com),2024-02-20,
+fresh,DPZ,2022,depreciation_amortization,,,,company site refused the download (HTTP 403)
+fresh,WEN,2023,operating_income,381984000,Wendy's 2024 annual report (irwendys.com),2025-02-21,
+fresh,YUM,2022,operating_cash_flow,1427000000,Yum 2024 annual report (investors.yum.com),2025-02-19,
+fresh,SHAK,2023,depreciation_amortization,91242000,Shake Shack 2024 annual report (investor.shakeshack.com),2025-02-21,
+fresh,SHAK,2023,operating_cash_flow,132139000,Shake Shack 2024 annual report (investor.shakeshack.com),2025-02-21,
