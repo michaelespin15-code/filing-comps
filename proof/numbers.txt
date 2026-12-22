@@ -25,3 +25,56 @@ YUM | 2025 | 4.28 | 4.74 | 4.49
 DPZ | 2025 | 4.61 | 4.84 | 4.6
 WEN | 2025 | 5.57 | 7.0 | 6.01
 WING | 2025 | 5.92 | 6.22 | 5.99
+
+Margin moves against the same quarter a year earlier, every company and quarter
+move_points | quarters
+00 to 05 | 171
+05 to 10 | 31
+10 to 15 | 12
+15 to 20 | 9
+20 to 25 | 1
+25 to 30 | 1
+30 to 35 | 1
+35 to 40 | 2
+40 and over | 2
+no quarter a year earlier | 40
+
+The 12 largest moves (the flag is above 30 points)
+ticker | fiscal_year | period | move_points
+YUM | 2026 | Q3 | 79.2
+DRI | 2021 | Q4 | 60.8
+WING | 2026 | Q1 | 37.7
+SBUX | 2021 | Q3 | 36.5
+WING | 2025 | Q1 | 34.2
+SHAK | 2021 | Q2 | 28.0
+MCD | 2021 | Q2 | 24.8
+YUM | 2026 | Q2 | 20.0
+TXRH | 2021 | Q2 | 19.9
+WING | 2021 | Q4 | 19.7
+DPZ | 2022 | Q4 | 19.2
+MCD | 2023 | Q2 | 17.8
+
+Flagged quarters
+ticker | fiscal_year | period | operating_percent | year_earlier | net_percent | net_year_earlier | in_last_12_months
+DRI | 2021 | Q4 | 14.2 | -46.6 | 16.2 | -37.8 | False
+SBUX | 2021 | Q3 | 19.9 | -16.7 | 15.4 | -16.1 | False
+WING | 2025 | Q1 | 22.4 | 29.3 | 53.9 | 19.7 | False
+WING | 2026 | Q1 | 27.4 | 22.4 | 16.3 | 53.9 | True
+YUM | 2026 | Q3 | 112.8 | 33.7 | 79.0 | 20.1 | True
+
+Operating margin, fiscal 2025 (proof/margins.sql)
+name | model | operating_margin_percent
+McDonald's | mostly franchised | 46.1
+Yum! Brands | mostly franchised | 31.3
+Wingstop | mostly franchised | 25.7
+Domino's | mostly franchised | 19.3
+Chipotle | company-operated | 16.2
+Wendy's | mostly franchised | 15.8
+Darden Restaurants | company-operated | 11.3
+Texas Roadhouse | mostly company-operated | 8.1
+Starbucks | company-operated and licensed | 7.9
+Shake Shack | company-operated and licensed | 4.3
+
+Yum, latest 12 months (proof/yum.sql)
+margin_as_filed | margin_without_gain | debt_to_ebitda_as_filed | debt_to_ebitda_without_gain
+49.5 | 30.4 | 2.99 | 4.72

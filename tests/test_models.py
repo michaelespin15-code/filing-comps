@@ -97,3 +97,18 @@ def test_filed_quarters_add_up_to_filed_totals_except_two_known_cases(db):
 
 def test_a_year_dated_two_ways_is_not_counted_twice(answer):
     assert answer("DPZ", 2022, "FY", "revenue") == 4537.158 * M
+
+
+def test_only_the_quarters_beyond_the_gap_are_flagged(db):
+    found = db.execute("""select ticker, fiscal_year, period from unusual_quarters
+                          order by ticker, quarter_index""").fetchall()
+    assert found == [("DRI", 2021, "Q4"), ("SBUX", 2021, "Q3"), ("WING", 2025, "Q1"),
+                     ("WING", 2026, "Q1"), ("YUM", 2026, "Q3")]
+
+
+def test_income_above_revenue_is_flagged_without_a_year_earlier_quarter():
+    alone = warehouse.build(as_of="2026-12-22", tickers=["YUM"])
+    alone.execute("delete from quarters where not (fiscal_year = 2026 and period = 'Q3')")
+    alone.execute((warehouse.MODELS / "09_unusual_quarters.sql").read_text())
+    assert alone.execute("select move, operating_ratio > 1 from unusual_quarters"
+                         ).fetchall() == [(None, True)]
