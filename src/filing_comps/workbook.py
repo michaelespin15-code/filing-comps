@@ -184,18 +184,21 @@ def write_financials(sheet, db, companies, cells, links):
 
 def write_inputs(sheet, companies):
     header(sheet, 1, ["Ticker", "Company", "Business model", "Share price ($)",
-                      "Total debt ($) if not tagged"])
+                      "Total debt ($) if not tagged",
+                      "One-off gain in 12-month operating income ($), to remove"])
     for row, company in enumerate(companies, 2):
         for column, key in enumerate(["ticker", "name", "model"], 1):
             sheet.cell(row, column, company[key])
-        for column, number_format in ((4, DOLLARS), (5, "#,##0")):
+        for column, number_format in ((4, DOLLARS), (5, "#,##0"), (6, "#,##0")):
             cell = sheet.cell(row, column)
             cell.fill, cell.font, cell.number_format = INPUT_FILL, BLUE, number_format
     note = sheet.cell(len(companies) + 3, 1,
                       "Fill the yellow cells. Prices ship blank: no free licensed source. "
-                      "Enter debt (including 0) only after reading the balance sheet.")
+                      "Enter debt (including 0) only after reading the balance sheet. "
+                      "Enter a gain only after reading what it was.")
     note.font = NOTE
-    widths(sheet, [9, 24, 34, 18, 28])
+    sheet.row_dimensions[1].height = 45
+    widths(sheet, [9, 24, 34, 18, 28, 32])
     printable(sheet, "B2")
 
 
@@ -203,13 +206,30 @@ COMPS_HEADINGS = [
     "Company", "Quarter ended", "Revenue $M (12 mo)", "Revenue growth", "Operating margin",
     "EBITDA $M", "EBITDA margin", "Total debt $M", "Lease liabilities $M", "Debt / EBITDA",
     "Lease-adjusted leverage", "Share price", "Enterprise value $M",
-    "EV / EBITDA", "P/E", "53-week year",
+    "EV / EBITDA", "P/E", "53-week year", "Check first",
 ]
 COMPS_FORMATS = [None, "yyyy-mm-dd", MILLIONS, PERCENT, PERCENT, MILLIONS, PERCENT, MILLIONS,
-                 MILLIONS, MULTIPLE, MULTIPLE, DOLLARS, MILLIONS, MULTIPLE, MULTIPLE, None]
+                 MILLIONS, MULTIPLE, MULTIPLE, DOLLARS, MILLIONS, MULTIPLE, MULTIPLE, None, None]
 STATISTICS = [("Median", "MEDIAN({})"), ("Lower quartile", "QUARTILE({},1)"),
               ("Upper quartile", "QUARTILE({},3)")]
 STATISTIC_COLUMNS = "DEGJKNO"
+COMPS_HEADER_ROW = 6
+
+
+def quarter_name(quarter):
+    return f"FY{quarter['fiscal_year']} {quarter['period']}"
+
+
+def flagged_quarters(db, ticker):
+    """Unusual quarters that sit inside the 12 months the Comps sheet adds up."""
+    return rows(db, """select * from unusual_quarters where ticker = ? and in_last_12_months
+                       order by quarter_index""", [ticker])
+
+
+def check_first(quarters, input_row):
+    names = ", ".join(quarter_name(quarter) for quarter in quarters)
+    both = f"{names} (adjusted)" if names else "adjusted"
+    return f'=IF(COUNT(Inputs!$F${input_row})=1,"{both}","{names}")'
 
 
 def comps_formulas(block, input_row, row):
@@ -231,19 +251,22 @@ def comps_formulas(block, input_row, row):
     market = f"{price}*{shares}"
     typed_debt = f"Inputs!$E${input_row}"
     filed_debt = at("total_debt", newest)
-    adjusted = [debt, leases, ebitda, at("operating_lease_cost")]
+    leverage_inputs = [debt, leases, ebitda, at("operating_lease_cost")]
+    typed_gain = f"Inputs!$F${input_row}"
+    gain = f"IF(COUNT({typed_gain})=1,{typed_gain},0)"
     return {
         "C": when([at("revenue")], at("revenue")),
         "D": when([at("revenue"), at("revenue", prior)],
                   f"{at('revenue')}/{at('revenue', prior)}-1"),
-        "E": when([at("operating_income"), revenue], f"{at('operating_income')}/{revenue}"),
-        "F": when([at("ebitda")], at("ebitda")),
+        "E": when([at("operating_income"), revenue], f"({at('operating_income')}-{gain})/{revenue}"),
+        "F": when([at("ebitda")], f"{at('ebitda')}-{gain}"),
         "G": when([ebitda, revenue], f"{ebitda}/{revenue}"),
         "H": f'=IF(COUNT({filed_debt})=1,{filed_debt},IF(COUNT({typed_debt})=1,{typed_debt},""))',
         "I": when([at("operating_lease_liabilities", newest)],
                   at("operating_lease_liabilities", newest)),
         "J": when([debt, ebitda], f"{debt}/{ebitda}"),
-        "K": when(adjusted, f"({debt}+{leases})/({ebitda}+{adjusted[3]})"),
+        "K": when(leverage_inputs,
+                  f"({debt}+{leases})/({ebitda}+{leverage_inputs[3]})"),
         "L": when([f"Inputs!$D${input_row}"], f"Inputs!$D${input_row}"),
         "M": f'=IF(COUNT({price},{debt},{cash})<3,"",{market}+{debt}-{cash})',
         "N": when([f"M{row}", ebitda], f"M{row}/{ebitda}"),
@@ -260,9 +283,12 @@ def write_comps(sheet, db, companies, blocks):
                      "Blank means an input was not found. Not investment advice.").font = NOTE
     sheet.cell(4, 1, "Lease-adjusted leverage is (debt + leases) / (EBITDA + operating lease cost). "
                      "53-week year: one falls in the 24 months compared.").font = NOTE
-    header(sheet, 5, COMPS_HEADINGS)
-    sheet.row_dimensions[5].height = 45
-    first = 6
+    sheet.cell(5, 1, "Check first: a quarter whose margin is far from a year earlier; see Checks. "
+                     "A gain typed on Inputs leaves margins, EBITDA and its multiples, "
+                     "not P/E.").font = NOTE
+    header(sheet, COMPS_HEADER_ROW, COMPS_HEADINGS)
+    sheet.row_dimensions[COMPS_HEADER_ROW].height = 45
+    first = COMPS_HEADER_ROW + 1
     for offset, company in enumerate(companies):
         row, ticker = first + offset, company["ticker"]
         latest = rows(db, "select * from latest_quarter where ticker = ?", [ticker])[0]
@@ -272,6 +298,7 @@ def write_comps(sheet, db, companies, blocks):
         sheet.cell(row, 1, company["name"])
         sheet.cell(row, 2, latest["period_end"])
         sheet.cell(row, 16, "yes" if long_year else "")
+        sheet.cell(row, 17, check_first(flagged_quarters(db, ticker), offset + 2))
         for column, formula in comps_formulas(blocks[ticker], offset + 2, row).items():
             sheet[f"{column}{row}"] = formula
     last = first + len(companies) - 1
@@ -289,15 +316,56 @@ def write_comps(sheet, db, companies, blocks):
             if column > 1:
                 cell.alignment = Alignment(horizontal="right")
         sheet.cell(last + 1, column).border = RULE
-    widths(sheet, [22, 13, 12, 10, 10, 10, 10, 10, 11, 10, 16, 9, 12, 9, 8, 13])
-    printable(sheet, "B6")
+    widths(sheet, [22, 13, 12, 10, 10, 10, 10, 10, 11, 10, 16, 9, 12, 9, 8, 13, 24])
+    printable(sheet, f"B{COMPS_HEADER_ROW + 1}")
+
+
+FLAG_HEADINGS = ["Company", "Unusual quarter in the last 12 months",
+                 "Operating income / revenue", "Same quarter a year earlier",
+                 "Net income / revenue", "Same quarter a year earlier"]
+
+
+def quarter_ratio(block, item, index, newest):
+    """A formula over the Financials cells of one quarter, by its quarter_index."""
+    column = get_column_letter(TTM - 1 - (newest - index))
+    top, bottom = f"Financials!{column}{block[item]}", f"Financials!{column}{block['revenue']}"
+    return f'=IF(COUNT({top},{bottom})<2,"",{top}/{bottom})'
+
+
+def write_flags(sheet, db, companies, blocks, top):
+    """Returns the first free row below the list."""
+    header(sheet, top, FLAG_HEADINGS)
+    sheet.row_dimensions[top].height = 30
+    row = top
+    for company in companies:
+        ticker = company["ticker"]
+        newest = rows(db, "select * from latest_quarter where ticker = ?",
+                      [ticker])[0]["quarter_index"]
+        for quarter in flagged_quarters(db, ticker):
+            row += 1
+            sheet.cell(row, 1, ticker)
+            sheet.cell(row, 2, quarter_name(quarter))
+            column = 3
+            for item in ["operating_income", "net_income"]:
+                for index in [quarter["quarter_index"], quarter["quarter_index"] - 4]:
+                    cell = sheet.cell(row, column,
+                                      quarter_ratio(blocks[ticker], item, index, newest))
+                    cell.number_format = PERCENT
+                    column += 1
+    if row == top:
+        row += 1
+        sheet.cell(row, 1, "None")
+    note = sheet.cell(row + 1, 1, "Either of the two quarters can be the unusual one. Read the "
+                                  "filing before adjusting anything.")
+    note.font = NOTE
+    return row + 3
 
 
 def write_checks(sheet, db, companies, blocks, cells):
     header(sheet, 1, ["Company", "Blank cells in the newest quarter", "Quarter tie-outs",
                       "Tie-outs that fail"])
     ties = rows(db, "select * from tie_outs order by ticker, tag, fiscal_year, quarters")
-    first_tie = len(companies) + 4
+    first_tie = write_flags(sheet, db, companies, blocks, len(companies) + 3)
     last_tie = first_tie + max(len(ties), 1)
     newest = get_column_letter(TTM - 1)
     for row, company in enumerate(companies, 2):

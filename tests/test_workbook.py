@@ -8,6 +8,8 @@ from filing_comps import workbook
 from filing_comps.recalc import calculator
 
 PRICE = 100.0
+FIRST = workbook.COMPS_HEADER_ROW + 1
+GAIN = 1_000_000_000
 COMPS = {"C": "revenue", "F": None, "H": "debt", "I": "leases"}
 RATIOS = {"D": "revenue_growth", "E": "operating_margin", "G": "ebitda_margin",
           "J": "debt_to_ebitda", "K": "lease_adjusted_leverage", "N": "ev_to_ebitda",
@@ -51,7 +53,7 @@ def test_no_formula_returns_an_error(built, name):
 
 def test_without_prices_the_multiples_are_blank(built):
     values = calculate(built[0] / "blank.xlsx")
-    rows = range(6, 6 + len(built[1]))
+    rows = range(FIRST, FIRST + len(built[1]))
     assert {values[("Comps", f"{column}{row}")] for column in "MNO" for row in rows} == {""}
 
 
@@ -64,7 +66,7 @@ def test_comps_sheet_equals_the_sql(db, built):
         for column, name in {**COMPS, **RATIOS}.items():
             if name is None:
                 continue
-            found = values[("Comps", f"{column}{6 + offset}")]
+            found = values[("Comps", f"{column}{FIRST + offset}")]
             if expected[name] is None:
                 assert found in ("", "n.m."), (ticker, name, found)
             else:
@@ -74,11 +76,11 @@ def test_comps_sheet_equals_the_sql(db, built):
 def test_median_and_quartiles_cover_the_company_rows(db, built):
     folder, tickers = built
     values = calculate(folder / "priced.xlsx")
-    margins = [values[("Comps", f"E{6 + n}")] for n in range(len(tickers))]
+    margins = [values[("Comps", f"E{FIRST + n}")] for n in range(len(tickers))]
     median, lower, upper = db.execute("""select median(operating_margin),
         quantile_cont(operating_margin, 0.25), quantile_cont(operating_margin, 0.75)
         from ratios""").fetchone()
-    below = 6 + len(margins)
+    below = FIRST + len(margins)
     assert [values[("Comps", f"E{below + n}")] for n in range(3)] == pytest.approx(
         [median, lower, upper])
 
@@ -110,3 +112,56 @@ def test_every_quarter_on_the_financials_sheet_equals_the_sql(db, built):
                     assert found == pytest.approx(expected[0]), (ticker, title, label)
                     checked += 1
     assert checked > 1000
+
+
+def test_check_first_names_the_unusual_quarters(built):
+    folder, tickers = built
+    values = calculate(folder / "blank.xlsx")
+    named = {ticker: values[("Comps", f"Q{FIRST + n}")] for n, ticker in enumerate(tickers)}
+    assert {t: v for t, v in named.items() if v} == {"YUM": "FY2026 Q3", "WING": "FY2026 Q1"}
+
+
+def test_checks_sheet_lists_both_ratios_beside_a_year_earlier(built):
+    folder = built[0]
+    book = openpyxl.load_workbook(folder / "blank.xlsx")
+    values = calculate(folder / "blank.xlsx")
+    row = next(r for r in book["Checks"].iter_rows()
+               if r[0].value == "YUM" and r[1].value == "FY2026 Q3")
+    found = [values[("Checks", cell.coordinate)] for cell in row[2:6]]
+    assert found == pytest.approx([2317 / 2054, 666 / 1979, 1623 / 2054, 397 / 1979])
+
+
+def test_a_typed_gain_leaves_margins_and_multiples_but_not_price_to_earnings(built):
+    folder, tickers = built
+    book = openpyxl.load_workbook(folder / "priced.xlsx")
+    at = tickers.index("YUM")
+    book["Inputs"].cell(at + 2, 6, GAIN)
+    # Yum has no lease-adjusted leverage, so that column is checked on Starbucks.
+    leased = tickers.index("SBUX")
+    book["Inputs"].cell(leased + 2, 6, GAIN)
+    book.save(folder / "adjusted.xlsx")
+    excel = calculator(folder / "adjusted.xlsx")
+    before = calculate(folder / "priced.xlsx")
+    row = FIRST + at
+
+    def both(column):
+        return before[("Comps", f"{column}{row}")], excel.evaluate(f"Comps!{column}{row}")
+
+    revenue = before[("Comps", f"C{row}")]
+    margin, new_margin = both("E")
+    ebitda, new_ebitda = both("F")
+    assert new_margin == pytest.approx(margin - GAIN / revenue)
+    assert new_ebitda == pytest.approx(ebitda - GAIN)
+    assert both("G")[1] == pytest.approx((ebitda - GAIN) / revenue)
+    for column in "JN":
+        old, new = both(column)
+        assert new == pytest.approx(old * ebitda / (ebitda - GAIN)), column
+    cell = f"K{FIRST + leased}"
+    assert excel.evaluate(f"Comps!{cell}") > before[("Comps", cell)]
+    assert excel.evaluate(f"Comps!Q{FIRST + leased}") == "adjusted"
+    assert both("O")[0] == both("O")[1]
+    assert both("Q") == ("FY2026 Q3", "FY2026 Q3 (adjusted)")
+    other = FIRST + tickers.index("MCD")
+    assert excel.evaluate(f"Comps!F{other}") == before[("Comps", f"F{other}")]
+    note = book["Comps"].cell(workbook.COMPS_HEADER_ROW - 1, 1).value
+    assert "not P/E" in note
