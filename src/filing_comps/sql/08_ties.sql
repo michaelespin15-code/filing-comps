@@ -6,8 +6,8 @@ with filed as (
            f.value, f.fact_id
     from flow_terms t
     join facts_current f using (fact_id)
-    join (select distinct tag from tag_map where kind = 'flow' and additive) using (tag)
     where t.source = 'filed' and t.period <> 'FY'
+      and t.tag in (select tag from tag_map where kind = 'flow' and additive)
 ),
 totals as (
     select ticker, tag, fiscal_year, quarter_no, value, fact_id
@@ -24,4 +24,4 @@ from totals t
 join filed q on q.ticker = t.ticker and q.tag = t.tag and q.fiscal_year = t.fiscal_year
  and q.quarter_no <= t.quarter_no
 group by t.ticker, t.tag, t.fiscal_year, t.quarter_no
-having count(*) = t.quarters;
+having count(*) = t.quarter_no;

@@ -17,9 +17,9 @@ with latest as (
            count(distinct value) as versions
     from facts_known
     group by all
-)
-select row_number() over (order by l.ticker, l.tag, l.end_date, l.start_date nulls first) as fact_id,
-       l.ticker, l.tag, l.unit, l.start_date, l.end_date, l.value, l.first_value,
+),
+credited as (
+select l.ticker, l.tag, l.unit, l.start_date, l.end_date, l.value, l.first_value,
        l.versions > 1 as restated,
        date_diff('day', l.start_date, l.end_date) + 1 as days,
        arg_min(k.accession, (k.filed, k.accession)) as accession,
@@ -29,4 +29,7 @@ from latest l
 join facts_known k
   on k.ticker = l.ticker and k.tag = l.tag and k.unit = l.unit and k.value = l.value
  and k.end_date = l.end_date and k.start_date is not distinct from l.start_date
-group by all;
+group by all
+)
+select row_number() over (order by ticker, tag, end_date, start_date nulls first) as fact_id, *
+from credited;

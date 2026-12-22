@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=59"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "filing-comps"
+version = "0.1.0"
+description = "A comparable-companies workbook built from SEC filings, with live formulas"
+requires-python = ">=3.10"
+dependencies = ["duckdb==1.5.6", "openpyxl==3.1.5"]
+
+[project.optional-dependencies]
+dev = ["pycel==1.0b30", "pytest==9.2.0", "ruff==0.17.8"]
+
+[project.scripts]
+filing-comps = "filing_comps.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+filing_comps = ["data/*", "sql/*.sql"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
