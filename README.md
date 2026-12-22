@@ -4,6 +4,10 @@ Name some public companies, get a comparable-companies workbook built from their
 filed numbers typed once with a link to the filing, every calculation a live Excel formula.
 Ten US restaurant chains are included. Not investment advice.
 
+**Margins do not compare cleanly here.** A franchisor books royalties and rent with few costs
+against them; an operator books every sale with food and labor. McDonald's and Yum show operating
+margins near 47% to 50% and Texas Roadhouse under 8%, mostly from that mix, not from skill.
+
 **Question:** can a few SQL models read XBRL facts and give the number the filing shows?
 
 **Result:** of 90 values drawn with a fixed seed before any output existed, 59 could be read from
@@ -27,7 +31,6 @@ rent add-back, and McDonald's and Chipotle tag no lease cost, so they cannot be 
 ![The Comps sheet](docs/comps.png)
 
 (A rendering of `docs/sample-comps.xlsx` recalculated in Python, not an Excel screenshot.)
-
 ## How it works
 
 ```
